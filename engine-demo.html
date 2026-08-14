@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welche Engine läuft hier?</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    padding: clamp(18px, 3.5vw, 40px) clamp(14px, 3vw, 32px) 80px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: clamp(16px, 1.1vw + 13px, 20px);
+    line-height: 1.5;
+    overflow-wrap: break-word;
+  }
+
+  .wrap { max-width: 1100px; margin: 0 auto; }
+
+  /* ---------- Engine-Badge ---------- */
+
+  .badge {
+    border: 3px solid var(--border);
+    border-radius: 16px;
+    padding: clamp(18px, 3vw, 32px) clamp(18px, 3.5vw, 40px);
+    margin-bottom: clamp(28px, 5vw, 48px);
+    background: var(--panel);
+  }
+
+  .badge-label {
+    font-size: clamp(14px, 1vw + 11px, 20px);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  #engine {
+    /* skaliert mit der Fensterbreite statt fest 104px */
+    font-size: clamp(40px, 11vw, 104px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin: 0 0 20px;
+    overflow-wrap: anywhere;
+  }
+
+  .meta { font-size: clamp(15px, 1vw + 12px, 20px); color: var(--muted); }
+  .meta strong { color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
+  .meta div { margin-top: 6px; }
+
+  /* Farbe je Engine */
+  .blink  { border-color: #f0883e; }
+  .blink  #engine { color: #f0883e; }
+  .gecko  { border-color: #a371f7; }
+  .gecko  #engine { color: #a371f7; }
+  .webkit { border-color: #3fb950; }
+  .webkit #engine { color: #3fb950; }
+
+  /* ---------- Abschnitte ---------- */
+
+  h2 {
+    font-size: clamp(21px, 2vw + 14px, 30px);
+    font-weight: 700;
+    margin: clamp(34px, 6vw, 56px) 0 8px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+  }
+
+  .hint {
+    color: var(--muted);
+    font-size: clamp(14px, 1vw + 11px, 18px);
+    margin: 0 0 clamp(18px, 3vw, 28px);
+  }
+
+  .grid {
+    display: grid;
+    /* min() verhindert das Überlaufen auf schmalen Fenstern */
+    grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+    gap: clamp(16px, 2.5vw, 28px);
+  }
+
+  .card {
+    background: var(--panel);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: clamp(16px, 2.5vw, 24px);
+    min-width: 0;
+  }
+
+  .card h3 {
+    margin: 0 0 16px;
+    font-size: clamp(15px, 1vw + 12px, 19px);
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* Bewusst KEIN Styling auf den Bedienelementen:
+     sie sollen so aussehen, wie die Engine sie zeichnet.
+     Nur die Schriftgröße wird mitgeführt, damit sie auf jedem
+     Fenster gleich gut ablesbar bleiben. */
+  input, select, progress, meter, textarea, button {
+    font-size: clamp(15px, 1vw + 12px, 19px);
+    font-family: inherit;
+    max-width: 100%;
+  }
+
+  input[type="date"], input[type="time"], input[type="color"],
+  input[type="file"], input[type="range"], select, textarea {
+    width: 100%;
+  }
+
+  .row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .row + .row { margin-top: 16px; }
+
+  /* ---------- Scrollbalken ---------- */
+
+  .scrollbox {
+    height: clamp(150px, 26vw, 190px);
+    overflow-y: scroll;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: clamp(12px, 2vw, 18px);
+    background: #0b0f14;
+  }
+  .scrollbox p { margin: 0 0 14px; }
+
+  /* ---------- Support-Tabelle ---------- */
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: clamp(15px, 1vw + 12px, 19px);
+    table-layout: fixed;
+  }
+  th, td {
+    text-align: left;
+    padding: 12px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  th { color: var(--muted); font-weight: 600; }
+  th:last-child, td:last-child { width: 32%; }
+  td.val { font-weight: 700; }
+  .yes { color: #3fb950; }
+  .no  { color: #f85149; }
+
+  .foot {
+    margin-top: clamp(40px, 7vw, 64px);
+    padding-top: 24px;
+    border-top: 2px solid var(--border);
+    color: var(--muted);
+    font-size: clamp(14px, 1vw + 11px, 17px);
+  }
+  code {
+    background: #0b0f14;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- Schmale Fenster / Hochformat ----------
+     Greift bei geteiltem Bildschirm, Handy und 9:16-Aufnahmen. */
+  @media (max-width: 560px) {
+    .badge { border-width: 2px; border-radius: 12px; }
+    .row { gap: 10px; }
+    .row + .row { margin-top: 12px; }
+    th, td { padding: 10px 6px; }
+    .scrollbox { height: 150px; }
+  }
+
+  /* Sehr schmal: Bedienelemente untereinander statt nebeneinander */
+  @media (max-width: 380px) {
+    .row { flex-direction: column; align-items: stretch; }
+    .row label { display: flex; align-items: center; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="badge" id="badge">
+    <div class="badge-label">Diese Seite läuft auf</div>
+    <div id="engine">…</div>
+    <div class="meta">
+      <div>Browser meldet sich als: <strong id="brand">wird geprüft…</strong></div>
+      <div>Plattform: <strong id="platform">–</strong></div>
+    </div>
+  </div>
+
+  <h2>1 · Bedienelemente</h2>
+  <p class="hint">
+    Diese Elemente werden nicht von der Website gestaltet, sondern von der Engine gezeichnet.
+    Genau deshalb sehen sie in jeder Engine anders aus.
+  </p>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Datum &amp; Uhrzeit</h3>
+      <div class="row"><input type="date" value="2026-08-08"></div>
+      <div class="row"><input type="time" value="14:30"></div>
+    </div>
+
+    <div class="card">
+      <h3>Auswahl</h3>
+      <div class="row">
+        <select>
+          <option>Blink</option>
+          <option>Gecko</option>
+          <option>WebKit</option>
+        </select>
+      </div>
+      <div class="row">
+        <label><input type="checkbox" checked> Häkchen</label>
+        <label><input type="radio" name="r" checked> Punkt</label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Schieberegler</h3>
+      <div class="row"><input type="range" min="0" max="100" value="65"></div>
+      <div class="row"><progress value="70" max="100"></progress></div>
+      <div class="row"><meter value="0.6"></meter></div>
+    </div>
+
+    <div class="card">
+      <h3>Datei &amp; Farbe</h3>
+      <div class="row"><input type="file"></div>
+      <div class="row"><input type="color" value="#58a6ff"></div>
+    </div>
+
+    <div class="card">
+      <h3>Eingabe</h3>
+      <div class="row"><input type="search" placeholder="Suchfeld"></div>
+      <div class="row"><textarea rows="3">Größe unten rechts anfassen</textarea></div>
+    </div>
+
+    <div class="card">
+      <h3>Schaltflächen</h3>
+      <div class="row">
+        <button>Normal</button>
+        <button disabled>Deaktiviert</button>
+      </div>
+      <div class="row"><button style="width:100%">Anklicken und Fokusrahmen ansehen</button></div>
+    </div>
+  </div>
+
+  <h2>2 · Scrollbalken</h2>
+  <p class="hint">Breite, Farbe und Form des Balkens rechts kommen ebenfalls von der Engine.</p>
+  <div class="scrollbox">
+    <p>Scroll hier.</p>
+    <p>Der Balken rechts ist in Chromium breit und grau.</p>
+    <p>In Firefox ist er schmaler und anders geformt.</p>
+    <p>In Safari verschwindet er meist ganz, bis du scrollst.</p>
+    <p>Kein einziges Zeichen CSS ist daran beteiligt.</p>
+    <p>Das ist der Punkt dieser ganzen Seite.</p>
+    <p>Die Website liefert Inhalt.</p>
+    <p>Die Engine entscheidet, wie er aussieht.</p>
+  </div>
+
+  <h2>3 · Was diese Engine kann</h2>
+  <p class="hint">Live geprüft über <code>CSS.supports()</code> – kein Nachschlagen, keine Tabelle aus dem Netz.</p>
+  <table>
+    <thead>
+      <tr><th>Eigenschaft</th><th>Unterstützt</th></tr>
+    </thead>
+    <tbody id="support"></tbody>
+  </table>
+
+  <div class="foot">
+    Öffne diese Datei nacheinander in Chrome, Edge, Brave, Opera, Firefox und Safari.<br>
+    Die ersten vier zeigen dasselbe Bild. Erst Firefox und Safari sehen anders aus.
+  </div>
+
+</div>
+
+<script>
+(function () {
+  var style = document.documentElement.style;
+  var engine, cls;
+
+  // Reihenfolge ist wichtig: Firefox kennt inzwischen auch webkit-Aliase,
+  // deshalb wird Gecko zuerst geprüft.
+  if ('MozAppearance' in style || 'MozBoxAlign' in style) {
+    engine = 'Gecko';
+    cls = 'gecko';
+  } else if (window.chrome || (navigator.userAgentData && navigator.userAgentData.brands)) {
+    engine = 'Blink';
+    cls = 'blink';
+  } else if ('WebkitAppearance' in style || 'webkitAppearance' in style) {
+    engine = 'WebKit';
+    cls = 'webkit';
+  } else {
+    engine = 'Unbekannt';
+    cls = '';
+  }
+
+  document.getElementById('engine').textContent = engine;
+  if (cls) document.getElementById('badge').className = 'badge ' + cls;
+
+  // Markenname: Chromium-Browser geben hier ihren eigenen Namen an,
+  // laufen aber alle auf derselben Engine. Genau das ist die Aussage.
+  var brand = '';
+  var uad = navigator.userAgentData;
+  if (uad && uad.brands && uad.brands.length) {
+    brand = uad.brands
+      .filter(function (b) { return !/Not.?A.?Brand/i.test(b.brand); })
+      .map(function (b) { return b.brand; })
+      .join(' · ');
+  }
+  if (!brand) {
+    var ua = navigator.userAgent;
+    var m = ua.match(/(Firefox|Edg|OPR|Brave|Vivaldi|Chrome|Safari)\/?[\d.]*/g);
+    brand = m ? m.join(' · ') : ua.slice(0, 60);
+  }
+  document.getElementById('brand').textContent = brand;
+
+  document.getElementById('platform').textContent =
+    (uad && uad.platform) || navigator.platform || 'unbekannt';
+
+  // Fähigkeiten live prüfen
+  var checks = [
+    ['Verschachtelte Regeln', 'selector(&)'],
+    ['text-wrap: balance', 'text-wrap: balance'],
+    ['backdrop-filter', 'backdrop-filter: blur(4px)'],
+    ['Behälter-Abfragen', 'container-type: inline-size'],
+    ['field-sizing: content', 'field-sizing: content'],
+    ['-moz-appearance', '-moz-appearance: none'],
+    ['-webkit-appearance', '-webkit-appearance: none']
+  ];
+
+  var tbody = document.getElementById('support');
+  checks.forEach(function (c) {
+    var ok = false;
+    try { ok = CSS.supports(c[1]); } catch (e) { ok = false; }
+    var tr = document.createElement('tr');
+    var td1 = document.createElement('td');
+    td1.textContent = c[0];
+    var td2 = document.createElement('td');
+    td2.className = 'val ' + (ok ? 'yes' : 'no');
+    td2.textContent = ok ? 'ja' : 'nein';
+    tr.appendChild(td1);
+    tr.appendChild(td2);
+    tbody.appendChild(tr);
+  });
+})();
+</script>
+</body>
+</html>
